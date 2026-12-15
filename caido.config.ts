@@ -9,7 +9,7 @@ export default defineConfig({
   name: "Caido to Burp",
   description:
     "Export saved HTTP traffic, sitemap and Replay history to Burp Suite XML.",
-  version: "0.1.0",
+  version: process.env.CAIDO_RELEASE_VERSION ?? "0.1.0",
   author: {
     name: "caido2burp contributors",
   },

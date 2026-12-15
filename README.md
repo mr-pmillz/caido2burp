@@ -6,9 +6,10 @@ Export saved HTTP traffic from the active Caido project or a local `.caidobak` f
 
 ## Export from Caido
 
-1. Open Caido's plugin manager, choose **Install Package** and select `dist/plugin_package.zip`.
-2. Open the source project and choose **Caido to Burp** in the sidebar.
-3. Choose **All HTTP traffic** for a migration, or select an individual source or group. Review the findings checkbox and click **Export XML**.
+1. Open [GitHub Releases](https://github.com/mr-pmillz/caido2burp/releases) and download **`plugin_package.zip`** from **Assets**. Leave it zipped. If the release only includes the Burp importer, [build the Caido plugin locally](#build-and-verify).
+2. Open Caido's plugin manager, choose **Install Package** and select `plugin_package.zip`.
+3. Open the source project and choose **Caido to Burp** in the sidebar.
+4. Choose **All HTTP traffic** for a migration, or select an individual source or group. Review the findings checkbox and click **Export XML**.
 
 The plugin reads the active project through the backend GraphQL SDK. Queries are checked against Caido's published 0.59.0 schema. All traffic includes captures from other sources such as imports and plugins. Current table filters and scope selections do not limit the export. Each request ID appears once. Repeated transactions with separate IDs stay separate.
 
@@ -16,7 +17,7 @@ The plugin reads metadata first and then downloads messages in pages. It stops a
 
 ## Import on the Burp machine
 
-Copy the XML and `caido-import.jar` to the other machine. Download the JAR and its checksum from the matching GitHub release, or build it locally in `dist`. Use a fresh project without automated live tasks for the first test.
+Copy the XML to the Burp machine. Download **`caido-import.jar`** and `caido-import.jar.sha256` from the same [GitHub release](https://github.com/mr-pmillz/caido2burp/releases) as the Caido plugin, or [build the JAR locally](#build-and-verify). Use a fresh project without automated live tasks for the first test.
 
 1. In Burp Desktop, open Extensions → Installed, click **+**, select the JAR as a Java extension and click **Load**.
 2. Open **Caido import** and click **Choose XML…**. The preview shows the counts for proxy traffic, Replay and requests without responses.
@@ -49,6 +50,8 @@ The converter accepts stored, DEFLATE and Zstandard (ZIP method 93) entries. It 
 
 ## Build and verify
 
+The `dist/` directory is generated locally and ignored by Git. The Caido build creates `dist/plugin_package.zip`. Run the final command only if you also want `dist/caido-import.jar`.
+
 The repository pins Node 24 and pnpm in `mise.toml`. The optional Burp build uses Maven 3.9 and a JDK 17 or newer. Maven resolves the Montoya API at build time. Burp supplies the API at runtime.
 
 ```sh
@@ -67,4 +70,4 @@ To check an XML file using the importer's parser without starting Burp, run `sh 
 
 ## Release and submission
 
-Pushing a numeric `vX.X.X` tag on a commit reachable from `main` runs the Burp tests and publishes the JAR and SHA-256 file to GitHub Releases. The manual Caido package workflow remains separate. See `docs/releases.md` for the release procedure and `docs/bapp-store.md` for PortSwigger's review checklist and a submission draft.
+Pushing a numeric `vX.X.X` tag on a commit reachable from `main` tests both tools and publishes the Caido ZIP, Burp JAR and their SHA-256 checksums together. See the [release procedure](docs/releases.md) and [BApp Store submission guide](docs/bapp-store.md).
