@@ -4,3 +4,7 @@ dist
 mise.local.toml
 *.tar.gz
 *.caidobak
+database.caido
+database_raw.caido
+config.caido
+metadata.json
