@@ -1,4 +1,4 @@
-# Caido to Burp
+# Caido2Burp
 
 Export saved HTTP traffic from the active Caido project or a local `.caidobak` file. Both paths produce Burp Save items XML with Base64 request and response bytes. The included Java extension imports the XML into Burp Desktop without replaying the traffic.
 
