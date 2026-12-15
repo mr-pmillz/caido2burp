@@ -1,6 +1,7 @@
-import { generateRandomString } from "./api";
+import { prepareExport, readTraffic } from "./api";
 import type { BackendSDK } from "./types";
 
 export function init(sdk: BackendSDK) {
-  sdk.api.register("generateRandomString", generateRandomString);
+  sdk.api.register("prepareExport", prepareExport);
+  sdk.api.register("readTraffic", readTraffic);
 }

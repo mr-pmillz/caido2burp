@@ -1,18 +1,17 @@
-import { defineConfig } from '@caido-community/dev';
+import { defineConfig } from "@caido-community/dev";
 import tailwindcss from "@tailwindcss/vite";
-import vue from '@vitejs/plugin-vue';
+import vue from "@vitejs/plugin-vue";
 import path from "path";
 
 const id = "caido2burp";
 export default defineConfig({
   id,
-  name: "caido2burp",
-  description: "Plugin template with frontend using VueJS",
-  version: "0.0.0",
+  name: "Caido to Burp",
+  description:
+    "Export saved HTTP traffic, sitemap and Replay history to Burp Suite XML.",
+  version: "0.1.0",
   author: {
-    name: "Caido Labs Inc.",
-    email: "dev@caido.io",
-    url: "https://caido.io",
+    name: "caido2burp contributors",
   },
   plugins: [
     {
@@ -21,9 +20,9 @@ export default defineConfig({
       root: "packages/backend",
     },
     {
-      kind: 'frontend',
+      kind: "frontend",
       id: "frontend",
-      root: 'packages/frontend',
+      root: "packages/frontend",
       backend: {
         id: "backend",
       },
@@ -32,21 +31,20 @@ export default defineConfig({
         build: {
           rollupOptions: {
             external: [
-              '@caido/frontend-sdk', 
-              "@codemirror/autocomplete", 
-              "@codemirror/commands", 
-              "@codemirror/language", 
-              "@codemirror/lint", 
-              "@codemirror/search", 
-              "@codemirror/state", 
-              "@codemirror/view", 
-              "@lezer/common", 
-              "@lezer/highlight", 
+              "@caido/frontend-sdk",
+              "@codemirror/autocomplete",
+              "@codemirror/commands",
+              "@codemirror/language",
+              "@codemirror/lint",
+              "@codemirror/search",
+              "@codemirror/state",
+              "@codemirror/view",
+              "@lezer/common",
+              "@lezer/highlight",
               "@lezer/lr",
               "vue",
-
-            ]
-          }
+            ],
+          },
         },
         resolve: {
           alias: [
@@ -55,8 +53,8 @@ export default defineConfig({
               replacement: path.resolve(__dirname, "packages/frontend/src"),
             },
           ],
-        }
-      }
-    }
-  ]
+        },
+      },
+    },
+  ],
 });

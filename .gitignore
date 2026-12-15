@@ -8,3 +8,5 @@ database.caido
 database_raw.caido
 config.caido
 metadata.json
+*.xml
+*.xml.partial

@@ -1,9 +1,16 @@
 {
   "name": "caido2burp",
-  "version": "0.0.0",
+  "version": "0.1.0",
+  "browserslist": [
+    "last 3 Chrome versions",
+    "last 3 Firefox versions",
+    "last 3 Safari versions"
+  ],
   "private": true,
   "scripts": {
-    "typecheck": "pnpm -r typecheck",
+    "typecheck": "pnpm -r typecheck && tsc -p tools --noEmit",
+    "convert": "tsx tools/convert.ts",
+    "test": "pnpm build:shared && tsx --test tests/*.test.ts",
     "lint": "eslint ./packages/**/src --fix",
     "knip": "knip",
     "build:shared": "pnpm --filter @caido-community/caido2burp build",
@@ -13,12 +20,19 @@
   "devDependencies": {
     "@caido-community/dev": "0.1.7",
     "@caido/eslint-config": "0.11.0",
+    "@caido/schema-proxy": "0.59.0",
     "@caido/tokens": "0.1.0",
     "@tailwindcss/vite": "4.3.3",
+    "@types/node": "^24.19.5",
+    "@types/yauzl": "3.4.0",
     "@vitejs/plugin-vue": "5.2.1",
     "eslint": "9.29.0",
+    "fast-xml-parser": "^5.12.1",
+    "graphql": "16.12.0",
     "knip": "5.70.2",
     "tailwindcss": "4.3.3",
-    "typescript": "5.5.4"
+    "tsx": "^4.23.16",
+    "typescript": "5.5.4",
+    "yauzl": "3.4.0"
   }
 }

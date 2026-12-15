@@ -29,6 +29,12 @@ jobs:
       - name: Run typechecker
         run: pnpm typecheck
 
+      - name: Test the exporters and check the Caido schema
+        run: pnpm test
+
+      - name: Build both plugins
+        run: pnpm build && sh burp/build.sh
+
   lint:
     name: 'Lint'
     runs-on: ubuntu-latest

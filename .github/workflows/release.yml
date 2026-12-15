@@ -30,6 +30,9 @@ jobs:
       - name: Build package
         run: pnpm build
 
+      - name: Build the Burp importer
+        run: sh burp/build.sh
+
       - name: Sign package
         working-directory: dist
         run: |
@@ -68,5 +71,5 @@ jobs:
           tag: ${{ steps.meta.outputs.version }}
           commit: ${{ github.sha }}
           bodyFile: release-notes.md
-          artifacts: 'dist/plugin_package.zip,dist/plugin_package.zip.sig'
+          artifacts: 'dist/plugin_package.zip,dist/plugin_package.zip.sig,dist/caido-import.jar'
           immutableCreate: true

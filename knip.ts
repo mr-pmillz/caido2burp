@@ -3,7 +3,13 @@ import type { RawConfigurationOrFn } from "knip/dist/types/config.js";
 const config: RawConfigurationOrFn = {
   workspaces: {
     ".": {
-      entry: ["caido.config.ts", "eslint.config.mjs"],
+      entry: [
+        "caido.config.ts",
+        "eslint.config.mjs",
+        "tools/convert.ts",
+        "tests/*.test.ts",
+      ],
+      project: ["*.ts", "tools/**/*.ts", "tests/**/*.ts"],
       ignoreDependencies: ["tailwindcss"],
     },
     "packages/shared": {
