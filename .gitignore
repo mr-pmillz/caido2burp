@@ -10,3 +10,8 @@ config.caido
 metadata.json
 *.xml
 *.xml.partial
+!burp/pom.xml
+!burp/examples/caido-demo.xml
+*.jar
+*.class
+burp/target/

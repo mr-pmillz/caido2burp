@@ -16,13 +16,14 @@ The plugin reads metadata first and then downloads messages in pages. It stops a
 
 ## Import on the Burp machine
 
-Copy the XML and `dist/caido-import.jar` to the other machine. Use a fresh project without automated live tasks for the first test.
+Copy the XML and `caido-import.jar` to the other machine. Download the JAR and its checksum from the matching GitHub release, or build it locally in `dist`. Use a fresh project without automated live tasks for the first test.
 
 1. In Burp Desktop, open Extensions → Installed, click **+**, select the JAR as a Java extension and click **Load**.
-2. Open **Caido import**. Keep **Target site map** and **Organizer** checked to add the messages to both. Optionally open a new Repeater tab for each Replay capture. Large Replay histories can open many tabs.
-3. Click **Import XML…** and select the XML. The extension validates the file before adding items, reports counts per destination and logs failed operations by item number. Repeating an import can add duplicates.
+2. Open **Caido import** and click **Choose XML…**. The preview shows the counts for proxy traffic, Replay and requests without responses.
+3. Choose a source under **Show**. Select rows or leave the selection empty to use all matches. Click **Import** to add saved messages to **Target site map**, **Organizer** or both. Repeating this action can create duplicates.
+4. To open requests in Repeater, use the separate **Open … in Repeater** button. The default maximum is 10 tabs. If the file has no Replay entries, select **Caido HTTP history** or **All requests**. This action leaves previous imports unchanged.
 
-The site map can group similar items. Use Organizer to inspect individual captures and their notes. XML cannot restore a native Burp project, Proxy history rows or per-tab Repeater history. Optional Repeater tabs contain unsent copies of captured requests. The original responses remain in the XML and the selected storage destinations.
+The site map can group similar items. Use Organizer to inspect individual captures and their notes. The importer's Caido HTTP history view is local to the extension. Burp has no public API for inserting historical Proxy rows. Repeater opens unsent copies of captured requests. The original responses remain in the XML and the selected storage destinations. See `burp/README.md` for details and the synthetic demo.
 
 ## Convert a backup offline
 
@@ -48,7 +49,7 @@ The converter accepts stored, DEFLATE and Zstandard (ZIP method 93) entries. It 
 
 ## Build and verify
 
-The repository pins Node 24 and pnpm in `mise.toml`. The optional Burp build uses a JDK 17 or newer, `curl` and `sha256sum`. It checks the SHA-256 of the Montoya 2025.12 API JAR from Maven Central. Set `MONTOYA_JAR` to use a local copy. Burp supplies that API at runtime.
+The repository pins Node 24 and pnpm in `mise.toml`. The optional Burp build uses Maven 3.9 and a JDK 17 or newer. Maven resolves the Montoya API at build time. Burp supplies the API at runtime.
 
 ```sh
 mise trust
@@ -59,7 +60,11 @@ mise exec -- pnpm typecheck
 mise exec -- pnpm lint
 mise exec -- pnpm knip
 mise exec -- pnpm build
-sh burp/build.sh
+sh burp/build.sh burp/examples/caido-demo.xml
 ```
 
 To check an XML file using the importer's parser without starting Burp, run `sh burp/build.sh traffic.xml`. Tests generate synthetic SQLite databases and ZIP archives locally, using reserved example hosts and binary messages. No private project backup is required. See `docs/compatibility.md` in the source tree for the format references.
+
+## Release and submission
+
+Pushing a numeric `vX.X.X` tag on a commit reachable from `main` runs the Burp tests and publishes the JAR and SHA-256 file to GitHub Releases. The manual Caido package workflow remains separate. See `docs/releases.md` for the release procedure and `docs/bapp-store.md` for PortSwigger's review checklist and a submission draft.

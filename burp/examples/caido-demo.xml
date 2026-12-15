@@ -1,0 +1,97 @@
+<?xml version="1.0"?>
+<!DOCTYPE items [
+<!ELEMENT items (item*)>
+<!ATTLIST items burpVersion CDATA "">
+<!ATTLIST items exportTime CDATA "">
+<!ELEMENT item (time, url, host, port, protocol, method, path, extension, request, status, responselength, mimetype, response, comment)>
+<!ELEMENT time (#PCDATA)>
+<!ELEMENT url (#PCDATA)>
+<!ELEMENT host (#PCDATA)>
+<!ATTLIST host ip CDATA "">
+<!ELEMENT port (#PCDATA)>
+<!ELEMENT protocol (#PCDATA)>
+<!ELEMENT method (#PCDATA)>
+<!ELEMENT path (#PCDATA)>
+<!ELEMENT extension (#PCDATA)>
+<!ELEMENT request (#PCDATA)>
+<!ATTLIST request base64 (true|false) "false">
+<!ELEMENT status (#PCDATA)>
+<!ELEMENT responselength (#PCDATA)>
+<!ELEMENT mimetype (#PCDATA)>
+<!ELEMENT response (#PCDATA)>
+<!ATTLIST response base64 (true|false) "false">
+<!ELEMENT comment (#PCDATA)>
+]>
+<items burpVersion="" exportTime="Thu Jan 01 12:00:05 UTC 2026">
+  <item>
+    <time>Thu Jan 01 12:00:00 UTC 2026</time>
+    <url><![CDATA[https://example.test/catalog]]></url>
+    <host ip="">example.test</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/catalog]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9jYXRhbG9nIEhUVFAvMS4xDQpIb3N0OiBleGFtcGxlLnRlc3QNCg0K]]></request>
+    <status>200</status>
+    <responselength>66</responselength>
+    <mimetype>text</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCkNvbnRlbnQtTGVuZ3RoOiAyDQoNCk9L]]></response>
+    <comment>Caido #1 · intercept · 2026-01-01T12:00:00.000Z
+Sitemap
+Round trip 20 ms</comment>
+  </item>
+  <item>
+    <time>Thu Jan 01 12:00:01 UTC 2026</time>
+    <url><![CDATA[https://example.test/catalog/1]]></url>
+    <host ip="">example.test</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/catalog/1]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9jYXRhbG9nLzEgSFRUUC8xLjENCkhvc3Q6IGV4YW1wbGUudGVzdA0KDQo=]]></request>
+    <status>200</status>
+    <responselength>66</responselength>
+    <mimetype>text</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCkNvbnRlbnQtTGVuZ3RoOiAyDQoNCk9L]]></response>
+    <comment>Caido #2 · replay · 2026-01-01T12:00:01.000Z
+Round trip 20 ms
+Replay Examples / Catalog #12</comment>
+  </item>
+  <item>
+    <time>Thu Jan 01 12:00:02 UTC 2026</time>
+    <url><![CDATA[https://example.test/status]]></url>
+    <host ip="">example.test</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/status]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9zdGF0dXMgSFRUUC8xLjENCkhvc3Q6IGV4YW1wbGUudGVzdA0KDQo=]]></request>
+    <status>200</status>
+    <responselength>66</responselength>
+    <mimetype>text</mimetype>
+    <response base64="true"><![CDATA[SFRUUC8xLjEgMjAwIE9LDQpDb250ZW50LVR5cGU6IHRleHQvcGxhaW4NCkNvbnRlbnQtTGVuZ3RoOiAyDQoNCk9L]]></response>
+    <comment>Caido #3 · plugin · 2026-01-01T12:00:02.000Z
+Round trip 20 ms</comment>
+  </item>
+  <item>
+    <time>Thu Jan 01 12:00:03 UTC 2026</time>
+    <url><![CDATA[https://example.test/help]]></url>
+    <host ip="">example.test</host>
+    <port>443</port>
+    <protocol>https</protocol>
+    <method><![CDATA[GET]]></method>
+    <path><![CDATA[/help]]></path>
+    <extension>null</extension>
+    <request base64="true"><![CDATA[R0VUIC9oZWxwIEhUVFAvMS4xDQpIb3N0OiBleGFtcGxlLnRlc3QNCg0K]]></request>
+    <status>0</status>
+    <responselength>0</responselength>
+    <mimetype></mimetype>
+    <response base64="true"><![CDATA[]]></response>
+    <comment>Caido #4 · intercept · 2026-01-01T12:00:03.000Z
+Sitemap
+No response captured</comment>
+  </item>
+</items>

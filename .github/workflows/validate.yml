@@ -2,69 +2,45 @@ name: Validate
 
 on:
   push:
-    branches:
-      - 'main'
+    branches: [main]
+  pull_request:
+    branches: [main]
   workflow_call:
 
+permissions:
+  contents: read
+
 concurrency:
-  group: validate-${{ github.ref_name }}
+  group: validate-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
-  typecheck:
-    name: 'Typecheck'
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup mise
-        uses: jdx/mise-action@v2
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run typechecker
-        run: pnpm typecheck
-
-      - name: Test the exporters and check the Caido schema
-        run: pnpm test
-
-      - name: Build both plugins
-        run: pnpm build && sh burp/build.sh
-
-  lint:
-    name: 'Lint'
+  caido:
+    name: Caido exporter
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: jdx/mise-action@ea69a564b0fc6275e517b0f8e00bb1c5cb3cbedd # v5.6.1
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+      - run: pnpm lint && git diff --exit-code
+      - run: pnpm knip
+      - run: pnpm build
 
-      - name: Setup mise
-        uses: jdx/mise-action@v2
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run linter
-        run: pnpm lint
-
-  knip:
-    name: 'Knip'
+  burp:
+    name: Burp importer
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - name: Checkout repository
-        uses: actions/checkout@v4
-
-      - name: Setup mise
-        uses: jdx/mise-action@v2
-
-      - name: Install dependencies
-        run: pnpm install
-
-      - name: Run knip
-        run: pnpm knip
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+      - run: sh burp/build.sh burp/examples/caido-demo.xml

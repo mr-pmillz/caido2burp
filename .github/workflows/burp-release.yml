@@ -1,0 +1,108 @@
+name: Release Burp importer
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: burp-release-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  build:
+    if: github.ref_type == 'tag' && !github.event.deleted
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    outputs:
+      tag_object: ${{ steps.verify.outputs.tag_object }}
+      commit: ${{ steps.verify.outputs.commit }}
+      digest: ${{ steps.package.outputs.digest }}
+      artifact: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ github.sha }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify the pushed tag and main ancestry
+        id: verify
+        shell: bash
+        run: |
+          set -euo pipefail
+          [[ "$GITHUB_REF" =~ ^refs/tags/v[0-9]+\.[0-9]+\.[0-9]+$ ]] || exit 1
+          commit=$(git rev-parse --verify "${GITHUB_REF}^{commit}")
+          [[ "$commit" == "$(git rev-parse HEAD)" ]] || exit 1
+          if ! git merge-base --is-ancestor "$commit" refs/remotes/origin/main; then
+            echo "::error::The tag must point to a commit on main."
+            exit 1
+          fi
+          echo "commit=$commit" >> "$GITHUB_OUTPUT"
+          echo "tag_object=$(git rev-parse --verify "$GITHUB_REF")" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21'
+
+      - name: Run tests and build the release JAR
+        id: package
+        shell: bash
+        working-directory: burp
+        run: |
+          set -euo pipefail
+          mvn --batch-mode --no-transfer-progress "-Drevision=${GITHUB_REF_NAME#v}" clean verify
+          java -cp target/classes:target/test-classes caido2burp.Check examples/caido-demo.xml
+          cd target
+          jar tf caido-import.jar > entries.txt
+          grep -Fxq 'caido2burp/CaidoImport.class' entries.txt
+          digest=$(sha256sum caido-import.jar | cut -d ' ' -f1)
+          echo "digest=$digest" >> "$GITHUB_OUTPUT"
+
+      - name: Stage only the verified importer
+        id: upload
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: caido-import-${{ github.run_attempt }}
+          path: burp/target/caido-import.jar
+          if-no-files-found: error
+          retention-days: 1
+          compression-level: 0
+
+  publish:
+    needs: build
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          artifact-ids: ${{ needs.build.outputs.artifact }}
+          merge-multiple: true
+
+      - name: Recheck the tag and publish the JAR and checksum
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG_OBJECT: ${{ needs.build.outputs.tag_object }}
+          COMMIT: ${{ needs.build.outputs.commit }}
+          DIGEST: ${{ needs.build.outputs.digest }}
+        run: |
+          set -euo pipefail
+          [[ "$DIGEST" =~ ^[a-f0-9]{64}$ ]] || exit 1
+          printf '%s  caido-import.jar\n' "$DIGEST" > caido-import.jar.sha256
+          sha256sum --check caido-import.jar.sha256
+          base=$(gh api "repos/$GH_REPO/compare/$COMMIT...main" --jq .merge_base_commit.sha)
+          [[ "$base" == "$COMMIT" ]] || exit 1
+          current=$(gh api "repos/$GH_REPO/git/ref/tags/$GITHUB_REF_NAME" --jq .object.sha)
+          [[ "$current" == "$TAG_OBJECT" ]] || exit 1
+          gh release create "$GITHUB_REF_NAME" caido-import.jar caido-import.jar.sha256 \
+            --verify-tag --title "Caido Traffic Importer $GITHUB_REF_NAME" \
+            --notes "Load caido-import.jar in Burp Desktop under Extensions → Installed. See the [import guide](https://github.com/$GH_REPO/blob/$COMMIT/burp/README.md)." \
+            --generate-notes
