@@ -13,6 +13,13 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Added progress, cancellation, unload handling and validation for untrusted XML.
 - Added a Maven build, automated Java tests, a synthetic example and GitHub release automation for version tags.
 
+## [0.0.4]
+
+### Fixed
+
+- The live export works on Caido 0.60, which renamed the pipelined Replay types. Projects with a Replay session failed with `Unknown type "ReplayEntryHttpOnePipeline"`.
+- The first page of traffic is read where Caido's web app sends an undefined argument as null. The export failed with `Invalid export page.`
+
 ## [0.1.0]
 
 ### Added

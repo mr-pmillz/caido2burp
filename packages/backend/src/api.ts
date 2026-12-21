@@ -22,14 +22,16 @@ export async function readTraffic(
   projectId: string,
   after?: string,
 ): Promise<Result<Page>> {
+  // Caido's web app sends an undefined argument as JSON null.
+  const cursor = after ?? undefined;
   if (
     typeof projectId !== "string" ||
     !projectId ||
-    (after !== undefined && typeof after !== "string")
+    (cursor !== undefined && typeof cursor !== "string")
   )
     return err("Invalid export page.");
   try {
-    return ok(await traffic(sdk, projectId, after));
+    return ok(await traffic(sdk, projectId, cursor));
   } catch (error) {
     return err(error instanceof Error ? error.message : String(error));
   }

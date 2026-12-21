@@ -2,7 +2,7 @@
 
 ## Caido
 
-Install the ZIP through [Caido's plugin manager](https://docs.caido.io/app/guides/plugins_installing). The live exporter uses the [GraphQL SDK](https://developer.caido.io/plugins/reference/sdks/backend/graphql.html) with static read-only operations. The test suite validates every operation against `@caido/schema-proxy` 0.59.0. The [sitemap](https://docs.caido.io/app/quickstart/sitemap.html) groups traffic hierarchically. The exporter follows the linked requests and leaves nodes with no message out of the XML.
+Install the ZIP through [Caido's plugin manager](https://docs.caido.io/app/guides/plugins_installing). The live exporter uses the [GraphQL SDK](https://developer.caido.io/plugins/reference/sdks/backend/graphql.html) with static read-only operations. The test suite validates every operation against `@caido/schema-proxy` 0.59.0 and 0.60.1. Caido 0.60 renamed the pipelined Replay types, so the exporter asks the running Caido which names it has. The [sitemap](https://docs.caido.io/app/quickstart/sitemap.html) groups traffic hierarchically. The exporter follows the linked requests and leaves nodes with no message out of the XML.
 
 The offline reader supports the main and raw SQLite layout observed in Caido 0.59.0. For older backups it recognizes `replay_entries` and a findings table without the hidden flag. Caido's database layout can change independently of the plugin APIs.
 

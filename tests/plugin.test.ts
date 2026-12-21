@@ -2,27 +2,36 @@ import assert from "node:assert/strict";
 import { readFileSync } from "node:fs";
 import { test } from "node:test";
 import { XMLParser, XMLValidator } from "fast-xml-parser";
-import { buildSchema, parse, validate } from "graphql";
+import { buildSchema, graphqlSync, parse, validate } from "graphql";
 import { prepareExport, readTraffic } from "../packages/backend/src/api.ts";
-import { queries } from "../packages/backend/src/queries.ts";
+import { queries, replayQuery } from "../packages/backend/src/queries.ts";
 import type { BackendSDK } from "../packages/backend/src/types.ts";
 import { exportProject } from "../packages/frontend/src/export.ts";
 import { itemXml, type Traffic } from "../packages/shared/src/burp.ts";
 import type { API } from "../packages/shared/src/api.ts";
 import { second } from "./fixture.ts";
 
-test("all plugin operations validate against Caido's published proxy schema", () => {
-  const schema = buildSchema(
-    readFileSync(require.resolve("@caido/schema-proxy/graphql"), "utf8"),
-  );
-  for (const [name, operation] of Object.entries(queries)) {
-    assert.deepEqual(
-      validate(schema, parse(operation)).map((e) => e.message),
-      [],
-      name,
-    );
-  }
-});
+for (const [version, path] of [
+  ["0.59.0", require.resolve("schema-proxy-0.59/graphql")],
+  ["0.60.1", require.resolve("@caido/schema-proxy/graphql")],
+] as const) {
+  test(`all plugin operations validate against Caido ${version}'s published proxy schema`, () => {
+    const schema = buildSchema(readFileSync(path, "utf8"));
+    const { data } = graphqlSync({ schema, source: queries.replayTypes });
+    const types = data as { __type: { possibleTypes: { name: string }[] } };
+    const operations = {
+      ...queries,
+      replay: replayQuery(types.__type.possibleTypes.map((t) => t.name)),
+    };
+    for (const [name, operation] of Object.entries(operations)) {
+      assert.deepEqual(
+        validate(schema, parse(operation)).map((e) => e.message),
+        [],
+        name,
+      );
+    }
+  });
+}
 
 const item: Traffic = {
   id: "1",
@@ -117,7 +126,11 @@ function mockProject() {
         return {
           automateEntry: { requests: paged([{ sequenceId: "2", ...ref }]) },
         };
-      case queries.replay:
+      case queries.replayTypes:
+        return {
+          __type: { possibleTypes: [{ name: "ReplaySessionHttpPipeline" }] },
+        };
+      case replayQuery(["ReplaySessionHttpPipeline"]):
         return {
           replaySession: {
             collection: { name: "Collection" },
@@ -155,9 +168,12 @@ function mockProject() {
       }),
     },
   } as unknown as BackendSDK;
+  // Caido's web app sends each argument as JSON, an undefined one as null.
+  const sent = <T>(value: T): T => JSON.parse(JSON.stringify(value ?? null));
   const api: API = {
-    prepareExport: (include) => prepareExport(sdk, include),
-    readTraffic: (projectId, after) => readTraffic(sdk, projectId, after),
+    prepareExport: (include) => prepareExport(sdk, sent(include)),
+    readTraffic: (projectId, after) =>
+      readTraffic(sdk, sent(projectId), sent(after)),
   };
   return {
     api,

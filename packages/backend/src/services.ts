@@ -1,7 +1,7 @@
 import { automateNote, findingNote, replayNote } from "shared";
 import type { Links, Page, Snapshot, Traffic } from "shared";
 
-import { queries } from "./queries";
+import { queries, replayQuery } from "./queries";
 import type { BackendSDK } from "./types";
 
 type Connection<T> = {
@@ -27,6 +27,7 @@ type Entry = Ref & Linked & { http?: Linked; httpEntries?: Linked[] };
 type SessionPage = { collection: { name: string }; entries: Connection<Entry> };
 type AutomateSession = { name: string; entries: Session[] };
 type Sequence = { sequenceId: string; request: Ref };
+type ReplayTypes = { __type?: { possibleTypes?: { name: string }[] } };
 
 async function query<T>(
   sdk: BackendSDK,
@@ -122,12 +123,15 @@ export async function snapshot(
         )
       ).replaySessions,
   );
+  const { __type } = await query<ReplayTypes>(sdk, queries.replayTypes);
+  const types: { name: string }[] = __type?.possibleTypes ?? [];
+  const replay = replayQuery(types.map((type) => type.name));
   for await (const session of sessions) {
     let after: string | undefined;
     do {
       const { replaySession } = await query<{ replaySession?: SessionPage }>(
         sdk,
-        queries.replay,
+        replay,
         { id: session.id, after },
       );
       if (!replaySession)

@@ -1,4 +1,9 @@
-const entries = `
+// Caido 0.60 renamed the pipelined Replay types from HttpOnePipeline to
+// HttpPipeline, and Caido refuses a query that names a type it does not have.
+const pipelines = ["HttpPipeline", "HttpOnePipeline"] as const;
+type Pipeline = (typeof pipelines)[number];
+
+const entries = (pipeline: Pipeline) => `
   collection { name }
   entries(first: 250, after: $after) {
     pageInfo { hasNextPage endCursor }
@@ -6,7 +11,7 @@ const entries = `
       id
       ... on ReplayEntryHttp { request { id } }
       ... on ReplayEntryWs { http { request { id } } }
-      ... on ReplayEntryHttpOnePipeline { httpEntries { request { id } } }
+      ... on ReplayEntry${pipeline} { httpEntries { request { id } } }
     }
   }`;
 
@@ -33,12 +38,8 @@ export const queries = {
       nodes { id name }
     }
   }`,
-  replay: `query ExportReplay($id: ID!, $after: String) {
-    replaySession(id: $id) {
-      ... on ReplaySessionHttp { ${entries} }
-      ... on ReplaySessionWs { ${entries} }
-      ... on ReplaySessionHttpOnePipeline { ${entries} }
-    }
+  replayTypes: `query ExportReplayTypes {
+    __type(name: "ReplaySession") { possibleTypes { name } }
   }`,
   automate: `query ExportAutomate($after: String) {
     automateSessions(first: 100, after: $after) {
@@ -65,3 +66,17 @@ export const queries = {
     }
   }`,
 };
+
+export function replayQuery(types: string[]) {
+  const pipeline =
+    pipelines.find((name) => types.includes(`ReplaySession${name}`)) ??
+    pipelines[0];
+  const selection = entries(pipeline);
+  return `query ExportReplay($id: ID!, $after: String) {
+    replaySession(id: $id) {
+      ... on ReplaySessionHttp { ${selection} }
+      ... on ReplaySessionWs { ${selection} }
+      ... on ReplaySession${pipeline} { ${selection} }
+    }
+  }`;
+}

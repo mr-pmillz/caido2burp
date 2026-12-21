@@ -11,7 +11,7 @@ Export saved HTTP traffic from the active Caido project or a local `.caidobak` f
 3. Open the source project and choose **Caido to Burp** in the sidebar.
 4. Choose **All HTTP traffic** for a migration, or select an individual source or group. Review the findings checkbox and click **Export XML**.
 
-The plugin reads the active project through the backend GraphQL SDK. Queries are checked against Caido's published 0.59.0 schema. All traffic includes captures from other sources such as imports and plugins. Current table filters and scope selections do not limit the export. Each request ID appears once. Repeated transactions with separate IDs stay separate.
+The plugin reads the active project through the backend GraphQL SDK. Queries are checked against Caido's published 0.59.0 and 0.60.1 schemas. All traffic includes captures from other sources such as imports and plugins. Current table filters and scope selections do not limit the export. Each request ID appears once. Repeated transactions with separate IDs stay separate.
 
 The plugin reads metadata first and then downloads messages in pages. It stops at the last request ID visible when it began. A project change, missing page or invalid message stops the download. Cancel takes effect after the current backend call. For projects too large to assemble in a browser, use the streaming backup converter.
 
